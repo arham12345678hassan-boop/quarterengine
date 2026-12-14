@@ -121,7 +121,7 @@ body.in-menu #top,body.in-menu .dock,body.in-menu #bar,body.in-menu #hint,body.i
 
 </style>
 </head>
-<body>
+<body><style>.qe-home{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .9rem;border-radius:999px;background:#f1f0ee;color:#2b2b2e;font:800 .8rem/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border-bottom:3px solid #bdbbb5;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:auto}.qe-home:hover{background:#fff}</style><a class="qe-home" href="index.html" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()">&larr; Home</a>
 <canvas id="gl"></canvas>
 <div id="loading"><div class="ld-card"><h1>Battle Table</h1><div class="ld-bar"><i id="ldBar"></i></div><p id="ldTxt">Unpacking little soldiers…</p></div></div>
 <header id="top"><div class="brand">Battle Table</div><button id="bMenu" class="menu-btn" title="Back to main menu">Menu</button><div id="phase" role="status"></div><div id="speedBox" class="seg" hidden></div></header>
