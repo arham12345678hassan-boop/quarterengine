@@ -83,6 +83,24 @@ kbd{display:inline-block;min-width:1.55rem;padding:.08rem .45rem .12rem;margin:0
 .pauseTabs button{border:0;background:transparent;padding:.32rem 1.1rem;border-radius:99px;font:800 .78rem 'Nunito',sans-serif;letter-spacing:.1em;color:var(--ink2);transition:background .12s,color .12s}
 .pauseTabs button:hover{color:var(--ink)}
 .pauseTabs button.active{background:var(--ink);color:var(--paper)}
+/* ---------- prominent difficulty picker ---------- */
+#diffWrap{margin:.3rem 0 1.1rem}
+#diffCards{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.dc{position:relative;text-align:left;padding:.8rem .9rem .85rem;background:#fff;border:3px solid var(--edge);border-bottom-width:6px;border-radius:16px;cursor:pointer;transition:transform .1s,border-color .12s,box-shadow .12s}
+.dc:hover{transform:translateY(-2px);border-color:var(--ink)}
+.dc:active{transform:translateY(1px);border-bottom-width:4px}
+.dc .dn{display:block;font:800 1.2rem 'Baloo 2',sans-serif;color:var(--ink);margin-bottom:.15rem}
+.dc .dt{display:block;font:700 .82rem/1.3 'Nunito',sans-serif;color:var(--ink2);font-style:italic}
+.dc[data-d="easy"] .dn{color:var(--green-d)}
+.dc[data-d="medium"] .dn{color:#b8860b}
+.dc[data-d="hard"] .dn{color:var(--red-d)}
+.dc.active{border-color:var(--ink);box-shadow:0 0 0 3px rgba(43,43,46,.12)}
+.dc.active[data-d="easy"]{background:#eaf4ec;border-color:var(--green-d)}
+.dc.active[data-d="medium"]{background:#fbf2dd;border-color:#b8860b}
+.dc.active[data-d="hard"]{background:#f7e7e4;border-color:var(--red-d)}
+.dc::after{content:'';position:absolute;top:.6rem;right:.6rem;width:1.1rem;height:1.1rem;border-radius:50%;border:2px solid var(--edge);background:#fff}
+.dc.active::after{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px #fff}
+@media(max-width:640px){#diffCards{grid-template-columns:1fr}.dc{padding:.6rem .75rem .65rem}}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:.75rem;margin-bottom:1.2rem}
 .cols>div{padding:.55rem .8rem .5rem;background:#fff;border:2px solid var(--edge);border-bottom-width:4px;border-radius:14px}
 .cols h3{margin:0 0 .25rem;font:800 1.15rem 'Baloo 2',sans-serif;color:var(--ink)}
@@ -177,7 +195,12 @@ kbd{display:inline-block;min-width:1.55rem;padding:.08rem .45rem .12rem;margin:0
 </style></head><body><style>.qe-home{position:fixed;left:14px;top:calc(4.6rem + env(safe-area-inset-top,0px));z-index:2147483000;display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;border-radius:999px;background:#f1f0ee;color:#2b2b2e;font:800 .72rem/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border-bottom:3px solid #bdbbb5;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:auto}.qe-home:hover{background:#fff}</style><a class="qe-home" href="index.html" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()">&larr; Home</a>
 <div id="ov"><div class="pm"><div class="qe-brand">Quarter Engine</div><h1 id="ovh">Quarter <i>Duel</i></h1><div class="sub" id="ps">1 v 1 · you against the AI · first to drop wins</div>
 <div class="lead">One arena, one opponent. Same movement as Fake GTA: sprint, jump, slide, slide-jump and dive. The AI moves the same way, takes cover, dodges and shoots back. Pistol, shotgun, sniper and the wizard staff.</div>
-<div class="sk" style="margin-bottom:.35rem">AI difficulty</div><div class="pauseTabs" id="diffTabs"><button type="button" data-d="easy">Easy</button><button type="button" data-d="medium">Medium</button><button type="button" class="active" data-d="hard">Hard</button></div>
+<div class="sk" style="margin-bottom:.4rem">AI difficulty</div>
+<div id="diffWrap"><div id="diffCards">
+<button type="button" class="dc" data-d="easy"><span class="dn">Easy</span><span class="dt">&ldquo;Gunfight a child&rdquo;</span></button>
+<button type="button" class="dc" data-d="medium"><span class="dn">Medium</span><span class="dt">&ldquo;A worthy opponent&rdquo;</span></button>
+<button type="button" class="dc active" data-d="hard"><span class="dn">Hard</span><span class="dt">&ldquo;Idk its just rlly hard&rdquo;</span></button>
+</div></div>
 <div class="cols"><div><h3>Move</h3><div class="rw"><span>Move</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div><div class="rw"><span>Sprint</span><span><kbd>Shift</kbd></span></div><div class="rw"><span>Jump</span><span><kbd>Space</kbd></span></div><div class="rw"><span>Slide (while running)</span><span><kbd>Ctrl</kbd><kbd>C</kbd></span></div><div class="rw"><span>Slide, then jump = slide-jump</span><span><kbd>Space</kbd></span></div><div class="rw"><span>Dive (in the air)</span><span><kbd>Ctrl</kbd></span></div></div>
 <div><h3>Combat</h3><div class="rw"><span>Fire / cast</span><span><kbd>LMB</kbd></span></div><div class="rw"><span>Aim / scope</span><span><kbd>Hold RMB</kbd><kbd>E</kbd></span></div><div class="rw"><span>Weapons</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>Wheel</kbd></span></div><div class="rw"><span>Reload</span><span><kbd>R</kbd></span></div><div class="rw"><span>1 Pistol · 2 Shotgun · 3 Sniper · 4 Wizard Staff</span><span></span></div></div></div>
 <span class="go" id="go">Click to play</span></div></div>
@@ -728,15 +751,17 @@ function showOver(){locked=false;aim=aimKey=aimMouse=0;MG.aimOn=0;document.exitP
 function openOv(h1,sub,btn){document.getElementById('ovh').innerHTML=h1;document.getElementById('ps').textContent=sub;document.getElementById('go').textContent=btn;ov.hidden=false}
 function setLock(v){locked=v;if(v){ov.hidden=true;if(state==='menu'||state==='over')startRound()}else if(state==='count'||state==='fight')openOv('Quarter <i>Duel</i>','Paused','Click to resume')}
 function begin(){cvs.requestPointerLock&&cvs.requestPointerLock();setTimeout(()=>{if(!locked)setLock(true)},150)}
-document.getElementById('diffTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;e.stopPropagation();diff=b.dataset.d;
- for(const x of document.querySelectorAll('#diffTabs button'))x.classList.toggle('active',x===b);document.querySelector('.hb.ai label').textContent=diff==='hard'?'AI':'AI · '+diff;b.blur()});
+document.getElementById('diffCards').addEventListener('click',e=>{const b=e.target.closest('button.dc');if(!b)return;e.stopPropagation();diff=b.dataset.d;
+ for(const x of document.querySelectorAll('#diffCards .dc'))x.classList.toggle('active',x===b);document.querySelector('.hb.ai label').textContent=diff==='hard'?'AI':'AI · '+diff;b.blur()});
 ov.onclick=e=>{if(e.target!==ov&&!e.target.closest('#go'))return;begin()};
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===cvs)setLock(true);else if(locked)setLock(false)});
 addEventListener('mousemove',e=>{if(!locked||!P.alive)return;const sk=aim&&wi===6?.16:1;P.yaw-=e.movementX*sens*sk;P.pitch+=e.movementY*sens*sk});
 addEventListener('mousedown',e=>{if(!locked)return;if(e.button===0)attack();if(e.button===2&&P.alive){if(wi===10)MG.aimOn=1;else{aimMouse=1;aim=1}}});
 addEventListener('mouseup',e=>{if(e.button===2){aimMouse=0;aim=!!aimKey;MG.aimOn=0}});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(!locked||!P.alive)return;let k=SLOTW.indexOf(wi);k=(k+(e.deltaY>0?1:SLOTW.length-1))%SLOTW.length;selectWeapon(SLOTW[k])},{passive:true});
-addEventListener('keydown',e=>{keys[e.code]=1;if(!locked||!P.alive)return;
+addEventListener('keydown',e=>{keys[e.code]=1;
+ if(e.code==='Escape'){if(locked){document.exitPointerLock&&document.exitPointerLock();setLock(false)}return}
+ if(!locked||!P.alive)return;
  const d=e.code.match(/^Digit([1-4])$/);if(d)selectWeapon(SLOTW[+d[1]-1]);
  if(e.code==='KeyE'&&!e.repeat){if(wi===10)MG.aimOn=1;else{aimKey=1;aim=1}}
  if(e.code==='KeyR'&&wi>0&&wi<=6&&mag[wi]<WP[wi].mag&&res[wi]>0&&rl<=0){rl=1.1;rlw=wi}});
