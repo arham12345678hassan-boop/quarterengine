@@ -7,11 +7,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
 <style>
 :root{
-  --ink:#2b2b2e; --ink2:#5d5d62; --paper:#f1f0ee; --sand:#dddcd8; --edge:#bdbbb5;
-  --green:#5aa56e; --green-d:#3c7a4f; --blue:#5c8bc9; --blue-d:#3f67a0;
-  --butter:#d6d2c6; --butter-d:#a9a496; --red:#c9503f; --red-d:#9c3a2d;
-  --r:18px;
-  font-family:'Nunito',system-ui,sans-serif; color:var(--ink);
+--ink:#2b2b2e; --ink2:#5d5d62; --paper:#f1f0ee; --sand:#dddcd8; --edge:#bdbbb5;
+--green:#5aa56e; --green-d:#3c7a4f; --blue:#5c8bc9; --blue-d:#3f67a0;
+--butter:#d6d2c6; --butter-d:#a9a496; --red:#c9503f; --red-d:#9c3a2d;
+--r:18px;
+font-family:'Nunito',system-ui,sans-serif; color:var(--ink);
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#9a9c9e;-webkit-font-smoothing:antialiased}
@@ -27,10 +27,12 @@ a.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(40,34,20,.28
 a.card:nth-child(1){border-top:8px solid var(--green)}
 a.card:nth-child(2){border-top:8px solid var(--red)}
 a.card:nth-child(3){border-top:8px solid var(--blue)}
+a.card:nth-child(4){border-top:8px solid var(--butter-d)}
 .tag{display:inline-block;font:800 .7rem 'Nunito',sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .7rem;border-radius:999px;margin-bottom:.8rem}
 a.card:nth-child(1) .tag{background:var(--green);color:#fff}
 a.card:nth-child(2) .tag{background:var(--red);color:#fff}
 a.card:nth-child(3) .tag{background:var(--blue);color:#fff}
+a.card:nth-child(4) .tag{background:var(--butter-d);color:#fff}
 .card h2{font:800 1.8rem 'Baloo 2',system-ui,sans-serif;margin:0 0 .5rem;letter-spacing:-.01em}
 .card p{margin:0 0 1rem;color:var(--ink2);font-weight:600;line-height:1.5}
 .go{display:inline-flex;align-items:center;gap:.4rem;font:800 .85rem 'Nunito',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
@@ -58,10 +60,16 @@ footer{text-align:center;margin-top:2rem;color:var(--ink2);font-weight:700;font-
 <p>Roam a small city on foot or by car, cause mayhem, dodge police, and take on side missions.</p>
 <span class="go">Play <i>&rarr;</i></span>
 </a>
+<a class="card" href="duel.html">
+<span class="tag">1v1 Fighter</span>
+<h2>Duel</h2>
+<p>Square off one-on-one against the AI or another player and settle it in a head-to-head fight.</p>
+<span class="go">Play <i>&rarr;</i></span>
+</a>
 <a class="card" href="smashy-chase.html">
-<span class="tag">Arcade Chase</span>
+<span class="tag">Car Chase</span>
 <h2>Smashy Chase</h2>
-<p>Drift through a dark, endless city seen from high above. Steal faster cars, jump lakes off ramps, and outrun police, SWAT, FBI and the military before your car blows up.</p>
+<p>Drift through procedurally generated streets while the police chase escalates from cops to SWAT to the military.</p>
 <span class="go">Play <i>&rarr;</i></span>
 </a>
 </div>
