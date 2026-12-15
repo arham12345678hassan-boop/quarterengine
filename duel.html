@@ -177,6 +177,7 @@ kbd{display:inline-block;min-width:1.55rem;padding:.08rem .45rem .12rem;margin:0
 </style></head><body><style>.qe-home{position:fixed;left:14px;top:calc(4.6rem + env(safe-area-inset-top,0px));z-index:2147483000;display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;border-radius:999px;background:#f1f0ee;color:#2b2b2e;font:800 .72rem/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border-bottom:3px solid #bdbbb5;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:auto}.qe-home:hover{background:#fff}</style><a class="qe-home" href="index.html" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()">&larr; Home</a>
 <div id="ov"><div class="pm"><div class="qe-brand">Quarter Engine</div><h1 id="ovh">Quarter <i>Duel</i></h1><div class="sub" id="ps">1 v 1 · you against the AI · first to drop wins</div>
 <div class="lead">One arena, one opponent. Same movement as Fake GTA: sprint, jump, slide, slide-jump and dive. The AI moves the same way, takes cover, dodges and shoots back. Pistol, shotgun, sniper and the wizard staff.</div>
+<div class="sk" style="margin-bottom:.35rem">AI difficulty</div><div class="pauseTabs" id="diffTabs"><button type="button" data-d="easy">Easy</button><button type="button" data-d="medium">Medium</button><button type="button" class="active" data-d="hard">Hard</button></div>
 <div class="cols"><div><h3>Move</h3><div class="rw"><span>Move</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div><div class="rw"><span>Sprint</span><span><kbd>Shift</kbd></span></div><div class="rw"><span>Jump</span><span><kbd>Space</kbd></span></div><div class="rw"><span>Slide (while running)</span><span><kbd>Ctrl</kbd><kbd>C</kbd></span></div><div class="rw"><span>Slide, then jump = slide-jump</span><span><kbd>Space</kbd></span></div><div class="rw"><span>Dive (in the air)</span><span><kbd>Ctrl</kbd></span></div></div>
 <div><h3>Combat</h3><div class="rw"><span>Fire / cast</span><span><kbd>LMB</kbd></span></div><div class="rw"><span>Aim / scope</span><span><kbd>Hold RMB</kbd><kbd>E</kbd></span></div><div class="rw"><span>Weapons</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>Wheel</kbd></span></div><div class="rw"><span>Reload</span><span><kbd>R</kbd></span></div><div class="rw"><span>1 Pistol · 2 Shotgun · 3 Sniper · 4 Wizard Staff</span><span></span></div></div></div>
 <span class="go" id="go">Click to play</span></div></div>
@@ -218,15 +219,19 @@ const BUF={spd:0,jmp:0};
 const FLOORTEX=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#a9a69e';g.fillRect(0,0,256,256);g.fillStyle='#a19e96';g.fillRect(0,0,128,128);g.fillRect(128,128,128,128);g.strokeStyle='rgba(70,67,60,.55)';g.lineWidth=4;g.strokeRect(2,2,252,252);const t=new T.CanvasTexture(c);t.anisotropy=8;t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(38/8,38/8);return t})();
 const FLOORSIDE=new T.MeshLambertMaterial({color:0x55534e}),FLOORTOP=new T.MeshLambertMaterial({map:FLOORTEX,color:0x6c6c6a}),FLOORM=[FLOORSIDE,FLOORSIDE,FLOORTOP,FLOORSIDE,FLOORSIDE,FLOORSIDE];
 const ARENA=36;FLOORTEX.repeat.set(ARENA*2/8,ARENA*2/8);
+const COVTEX=new T.CanvasTexture(FLOORTEX.image);COVTEX.anisotropy=8;COVTEX.encoding=T.sRGBEncoding;COVTEX.wrapS=COVTEX.wrapT=T.RepeatWrapping;
+const COVM=new T.MeshLambertMaterial({map:COVTEX,color:0x6c6c6a});
+function coverBox(x,z,sx,sz,h){const g=new T.BoxGeometry(sx,h,sz),uv=g.attributes.uv,dims=[[sz,h],[sz,h],[sx,sz],[sx,sz],[sx,h],[sx,h]];
+  for(let f=0;f<6;f++){const du=dims[f][0]/8,dv_=dims[f][1]/8;for(let i=f*4;i<f*4+4;i++)uv.setXY(i,uv.getX(i)*du,uv.getY(i)*dv_)}
+  uv.needsUpdate=true;const m=new T.Mesh(g,COVM);m.position.set(x,h/2+.16,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 const ground=()=>.16,col=[];
 function box(m,x,y,z,sx,sy,sz,sh){const b=new T.Mesh(UB,m);b.position.set(x,y,z);b.scale.set(sx,sy,sz);b.castShadow=sh!==0;b.receiveShadow=true;scene.add(b);return b}
 box(FLOORM,0,.08,0,ARENA*2,.16,ARENA*2,0);
 {const out=new T.Mesh(new T.PlaneGeometry(900,900),L(0x9a9c9e));out.rotation.x=-Math.PI/2;out.receiveShadow=true;scene.add(out);
  const cm=L(0x5e5f5c),cc=L(0x8b8a85),e=ARENA+.25,w=ARENA*2+.9;
  for(const[x,z,sx,sz]of[[0,-e,w,.7],[0,e,w,.7],[-e,0,.7,w],[e,0,.7,w]]){box(cm,x,.3,z,sx,.28,sz,0);box(cc,x,.45,z,sx,.02,sz,0)}
- const CM=[L(0xb9b6ae),L(0xa9a69e),L(0xc6c3bb)];let ci=0;
- for(const[x,z,sx,sz,h]of[[0,0,10,1.6,2.6],[-17,-8,2.4,6,2.2],[17,8,2.4,6,2.2],[-18,11,3,3,1.2],[18,-11,3,3,1.2],[0,-19,6,1.5,1.7],[0,19,6,1.5,1.7],[-8,-9,2.4,2.4,2.4],[8,9,2.4,2.4,2.4],[-9,9,2,2,1],[9,-9,2,2,1]]){
-  box(CM[ci++%3],x,h/2+.16,z,sx,h,sz);box(L(0x6b6a66),x,h+.18,z,sx+.2,.06,sz+.2,0);col.push({x0:x-sx/2,x1:x+sx/2,z0:z-sz/2,z1:z+sz/2,h:h+.16})}}
+  for(const[x,z,sx,sz,h]of[[0,0,10,1.6,2.6],[-17,-8,2.4,6,2.2],[17,8,2.4,6,2.2],[-18,11,3,3,1.2],[18,-11,3,3,1.2],[0,-19,6,1.5,1.7],[0,19,6,1.5,1.7],[-8,-9,2.4,2.4,2.4],[8,9,2.4,2.4,2.4],[-9,9,2,2,1],[9,-9,2,2,1]]){
+  coverBox(x,z,sx,sz,h);col.push({x0:x-sx/2,x1:x+sx/2,z0:z-sz/2,z1:z+sz/2,h:h+.16})}}
 let NX=0,NZ=0;
 function pushOut(p,r,yb){let hit=false;for(const b of col){if(yb>=b.h||p.x<b.x0-r||p.x>b.x1+r||p.z<b.z0-r||p.z>b.z1+r)continue;
   const cx=Math.min(Math.max(p.x,b.x0),b.x1),cz=Math.min(Math.max(p.z,b.z0),b.z1),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;if(d2>=r*r)continue;
@@ -658,12 +663,26 @@ function magicHud(dt){if(!MG.aw)MG.aw=mkAim(26);
 /* ---------- player combat (Fake GTA attack()) ---------- */
 const MG={bt:0,aimOn:0,aw:null,scope:null,vmH:false};
 const SLOTW=[1,3,6,10];
+const _mb=new T.Box3(),_mc=new T.Vector3(),_ms=new T.Vector3();
+function thirdMuzzle(dir){const R=P.rig,m=R&&R.mdls&&R.mdls[wi];
+  if(m){P.h.g.updateMatrixWorld(true);_mb.setFromObject(m);if(!_mb.isEmpty()){_mb.getCenter(_mc);_mb.getSize(_ms);const e=.5*(_ms.x*Math.abs(dir.x)+_ms.y*Math.abs(dir.y)+_ms.z*Math.abs(dir.z));return _mc.clone().addScaledVector(dir,e)}}
+  const hb=P.h.avatar&&P.h.avatar.getObjectByName('RightHand');if(hb){P.h.g.updateMatrixWorld(true);hb.getWorldPosition(_mc);return _mc.clone().addScaledVector(dir,.5)}
+  return new T.Vector3(P.pos.x-Math.sin(P.yaw)*.7,P.pos.y+1.35,P.pos.z-Math.cos(P.yaw)*.7)}
+function crosshairTarget(dir,range){const o=cam.position,p=new T.Vector3(),mx=Math.min(range||120,160);
+  for(let t=1;t<mx;t+=.5){p.set(o.x+dir.x*t,o.y+dir.y*t,o.z+dir.z*t);
+    if(p.y<ground(p.x,p.z)+.02||boxAt(p.x,p.y,p.z)||Math.abs(p.x)>ARENA+1||Math.abs(p.z)>ARENA+1)return p.clone();
+    for(const tg of ACT){if(tg===P||!tg.alive)continue;const hg=(tg.slT>0||tg.dsT>0)?.85:1.85;if((tg.pos.x-p.x)**2+(tg.pos.z-p.z)**2<.45&&p.y>tg.pos.y&&p.y<tg.pos.y+hg)return p.clone()}}
+  return new T.Vector3(o.x+dir.x*mx,o.y+dir.y*mx,o.z+dir.z*mx)}
 function attack(){if(state!=='fight'||!P.alive)return;
  if(wi===10){if(MG.bt>0||P.rig.atk)return;P.rig.atk={t:0,v:SWIZ[0],vi:0,fired:false};P.rig.onFire=()=>{const tp=mgAimPoint();blastAt(P,tp[0],tp[1]);MG.bt=3.5;P.faceT=.8};P.faceT=1.2;return}
  const w=WP[wi];if(wcd>0||rl>0)return;if(mag[wi]<=0){if(res[wi]>0){rl=1.1;rlw=wi}return}
  mag[wi]--;wcd=w.cd;vk=1;P.faceT=1.2;cam.updateMatrixWorld(true);cam.getWorldDirection(dv);
- if(!P.fp&&!(aim&&wi>0&&wi<=6)){const right=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0);dv.addScaledVector(right,.096*Math.tan(cam.fov*Math.PI/360)*cam.aspect).normalize()}
- const origin=weaponMuzzleWorld(),right=shotRight.setFromMatrixColumn(cam.matrixWorld,0).clone(),up=shotUp.setFromMatrixColumn(cam.matrixWorld,1).clone();
+ const tpv=!(P.fp||(aim&&wi>0&&wi<=6));let origin,right,up;
+ if(tpv){
+  if(!(P.slT>0||P.dsT>0||P.dvT>0))P.mdl.rotation.y=P.yaw;
+  origin=thirdMuzzle(dv);const tg=crosshairTarget(dv,w.rg),dd=tg.clone().sub(origin);if(dd.dot(dv)>1.2)dv.copy(dd.normalize());
+  right=new T.Vector3().crossVectors(dv,WU).normalize();up=new T.Vector3().crossVectors(right,dv).normalize()}
+ else{origin=weaponMuzzleWorld();right=shotRight.setFromMatrixColumn(cam.matrixWorld,0).clone();up=shotUp.setFromMatrixColumn(cam.matrixWorld,1).clone()}
  shotFlash(origin,shotStyle[wi].color,wi===3?.2:.14);qburst(origin.x,origin.y,origin.z,wi===3?4:2,0xffe27a,3,.07,.16,0);sfx(wi===3?'boom':'thud',P.pos.x,P.pos.z);shake=Math.max(shake,.05*wi);P.fireK=1;
  for(let k=0;k<w.c;k++)ray(w,wi,origin,dv,right,up,P,DD[wi])}
 function selectWeapon(i){if(i===wi)return;wi=i;P.wi=i;rl=0;aim=aimKey=aimMouse=0;MG.aimOn=0;P.fp=false;cam.fov=72;cam.updateProjectionMatrix();updSlots()}
@@ -674,7 +693,7 @@ function updCam(dt){const scopeView=aim&&wi>0&&wi<=6,fpView=P.fp||scopeView,pt=f
   if(fpView){const hd=P.pos.y+1.6+(P.mount?.8:0);cam.position.set(P.pos.x,hd,P.pos.z);cp.copy(cam.position);
     shake*=Math.exp(-5*dt);cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;
     cam.lookAt(P.pos.x-Math.sin(P.yaw)*Math.cos(pt),hd-Math.sin(pt),P.pos.z-Math.cos(P.yaw)*Math.cos(pt))}
-  else{const dx=Math.sin(P.yaw)*Math.cos(pt),dy=Math.sin(pt),dz=Math.cos(P.yaw)*Math.cos(pt),f=fwd(),lookAhead=1.4,back=5.4+lookAhead,tx=P.pos.x+f.x*lookAhead,ty=P.pos.y+1.5+(P.mount?.8:0),tz=P.pos.z+f.z*lookAhead;let dist=back;
+  else{const dx=Math.sin(P.yaw)*Math.cos(pt),dy=Math.sin(pt),dz=Math.cos(P.yaw)*Math.cos(pt),f=fwd(),lookAhead=1.4,back=4.6+lookAhead,sh=.95,tx=P.pos.x+f.x*lookAhead+Math.cos(P.yaw)*sh,ty=P.pos.y+1.5+(P.mount?.8:0),tz=P.pos.z+f.z*lookAhead-Math.sin(P.yaw)*sh;let dist=back;
     for(let s=1;s<=12;s++){const d=back*s/12;if(ty+dy*d<.3||boxAt(tx+dx*d,ty+dy*d,tz+dz*d)){dist=Math.max(.9,d-.8);break}}
     cp.lerp(new T.Vector3(tx+dx*dist,ty+dy*dist,tz+dz*dist),1-Math.exp(-14*dt));cam.position.copy(cp);
     shake*=Math.exp(-5*dt);cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;cam.lookAt(tx,ty,tz)}
@@ -709,6 +728,8 @@ function showOver(){locked=false;aim=aimKey=aimMouse=0;MG.aimOn=0;document.exitP
 function openOv(h1,sub,btn){document.getElementById('ovh').innerHTML=h1;document.getElementById('ps').textContent=sub;document.getElementById('go').textContent=btn;ov.hidden=false}
 function setLock(v){locked=v;if(v){ov.hidden=true;if(state==='menu'||state==='over')startRound()}else if(state==='count'||state==='fight')openOv('Quarter <i>Duel</i>','Paused','Click to resume')}
 function begin(){cvs.requestPointerLock&&cvs.requestPointerLock();setTimeout(()=>{if(!locked)setLock(true)},150)}
+document.getElementById('diffTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;e.stopPropagation();diff=b.dataset.d;
+ for(const x of document.querySelectorAll('#diffTabs button'))x.classList.toggle('active',x===b);document.querySelector('.hb.ai label').textContent=diff==='hard'?'AI':'AI · '+diff;b.blur()});
 ov.onclick=e=>{if(e.target!==ov&&!e.target.closest('#go'))return;begin()};
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===cvs)setLock(true);else if(locked)setLock(false)});
 addEventListener('mousemove',e=>{if(!locked||!P.alive)return;const sk=aim&&wi===6?.16:1;P.yaw-=e.movementX*sens*sk;P.pitch+=e.movementY*sens*sk});
@@ -729,24 +750,30 @@ function updSlotAmmo(){for(const w of SLOTW){const e=document.getElementById('sa
 /* Battle Table AI ideas used here: retarget to nearest *visible* enemy, per-class preferred range + kiting (minRange / range band),
    windup before every attack, spread-based accuracy, the sniper's slow telegraphed shot and the wizard's delayed blast aimed at a predicted spot.
    Unlike Battle Table units it also slides, slide-jumps and dives with Fake GTA's own movement code. */
-const A={cd:1.2,swap:0,sw:0,strafe:1,strafeT:1,dodge:null,dodgeCd:2,burst:null,wind:0,seen:0,jumpT:3,t:0,laser:null};
+const A={cd:1.2,swap:0,sw:0,strafe:1,strafeT:1,dodge:null,dodgeCd:2,burst:null,wind:0,seen:0,jumpT:3,t:0,laser:null,mvT:1,moving:false};
+let diff='hard';
+const DIFF={
+ easy:{miss:.4,spread:2.2,dodge:0,slide:0,dive:0,jump:0,sprintDodge:false,sprintClose:false,on:[.3,.8],off:[3,6],cd:1.7,react:.9,turn:4,lead:.2},
+ medium:{miss:.18,spread:1.6,dodge:.4,slide:.4,dive:0,jump:.25,sprintDodge:false,sprintClose:true,on:[1.2,2.4],off:[.4,1.2],cd:1.3,react:.5,turn:7,lead:.5},
+ hard:{miss:0,spread:1,dodge:1,slide:1,dive:1,jump:1,sprintDodge:true,sprintClose:true,on:null,off:null,cd:1,react:.3,turn:10,lead:1}};
 const AIW={1:{min:3,max:26,want:13},3:{min:0,max:13,want:5.5},6:{min:12,max:60,want:28},10:{min:5,max:22,want:15}};
-function aiReset(){Object.assign(A,{cd:1.4,swap:0,sw:0,strafeT:1,dodge:null,dodgeCd:2,burst:null,wind:0,seen:0,jumpT:3});if(A.laser)A.laser.visible=false}
+function aiReset(){Object.assign(A,{cd:1.4,swap:0,sw:0,strafeT:1,dodge:null,dodgeCd:2,burst:null,wind:0,seen:0,jumpT:3,mvT:1,moving:false});if(A.laser)A.laser.visible=false}
 function hasLOS(a,b,y){const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(d));for(let i=1;i<n;i++){const k=i/n;if(boxAt(a.pos.x+dx*k,y||1.2,a.pos.z+dz*k))return false}return true}
 function clearDir(S,dx,dz,len){const x=S.pos.x+dx*len,z=S.pos.z+dz*len;return!boxAt(x,.6,z)&&!boxAt(S.pos.x+dx*len*.5,.6,S.pos.z+dz*len*.5)&&Math.abs(x)<ARENA-1.5&&Math.abs(z)<ARENA-1.5}
-function aiShoot(i){const S=AIS,w=WP[i],o=new T.Vector3(S.pos.x-Math.sin(S.yaw)*.7,S.pos.y+1.35,S.pos.z-Math.cos(S.yaw)*.7);
- const dist=Math.hypot(P.pos.x-o.x,P.pos.z-o.z),tof=dist/shotStyle[i].speed,lead=i===6?.15:i===3?0:.7;
+function aiShoot(i){const D0=DIFF[diff],S=AIS,w=WP[i],o=new T.Vector3(S.pos.x-Math.sin(S.yaw)*.7,S.pos.y+1.35,S.pos.z-Math.cos(S.yaw)*.7);
+ const dist=Math.hypot(P.pos.x-o.x,P.pos.z-o.z),tof=dist/shotStyle[i].speed,lead=(i===6?.15:i===3?0:.7)*D0.lead;
  const crouch=P.slT>0||P.dsT>0,ax=P.pos.x+P.vel.x*tof*lead,az=P.pos.z+P.vel.z*tof*lead,ay=P.pos.y+(crouch?.5:1.1)+P.vel.y*tof*lead;
  const dir=new T.Vector3(ax-o.x,ay-o.y,az-o.z).normalize(),right=new T.Vector3().crossVectors(dir,new T.Vector3(0,1,0)).normalize(),up=new T.Vector3().crossVectors(right,dir).normalize();
- const sp=i===1?.1:i===6?.006:w.sp;
+ const sp=(i===1?.1:i===6?.006:w.sp)*D0.spread;
+ if(Math.random()<D0.miss){const sg=Math.random()<.5?-1:1,mm=.16+Math.random()*.16;dir.addScaledVector(right,sg*mm).addScaledVector(up,(Math.random()-.5)*.12).normalize()}
  shotFlash(o,shotStyle[i].color,i===3?.2:.14);qburst(o.x,o.y,o.z,i===3?4:2,0xffe27a,3,.07,.16,0);sfx(i===3?'boom':'thud',S.pos.x,S.pos.z);S.fireK=1;S.faceT=1;
  for(let k=0;k<w.c;k++)ray(w,i,o,dir,right,up,S,AD[i],sp)}
-function aiStartDodge(){A.dodge={t:0,dir:A.strafe,slid:false,jumpAt:Math.random()<.5?.32:0,jumped:false,diveAt:Math.random()<.4?.62:0,dived:false};A.dodgeCd=2.6+Math.random()*2.4;A.burst=null;A.wind=0;if(AIS.rig)AIS.rig.atk=null;if(A.laser)A.laser.visible=false}
-function aiTick(dt,live){const S=AIS,inp={ix:0,iz:0,sprint:false,jump:false,slide:false};
+function aiStartDodge(){const F=DIFF[diff];A.dodge={t:0,dir:A.strafe,slid:Math.random()>=F.slide,jumpAt:Math.random()<.5*F.jump?.32:0,jumped:false,diveAt:Math.random()<.4*F.dive?.62:0,dived:false};A.dodgeCd=2.6+Math.random()*2.4;A.burst=null;A.wind=0;if(AIS.rig)AIS.rig.atk=null;if(A.laser)A.laser.visible=false}
+function aiTick(dt,live){const DF=DIFF[diff],S=AIS,inp={ix:0,iz:0,sprint:false,jump:false,slide:false};
  A.t+=dt;A.cd-=dt;A.swap-=dt;A.sw-=dt;A.dodgeCd-=dt;A.strafeT-=dt;A.jumpT-=dt;
  const dx=P.pos.x-S.pos.x,dz=P.pos.z-S.pos.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
  const los=hasLOS(S,P);A.seen=los&&P.alive?A.seen+dt:0;
- S.yaw=lerpA(S.yaw,Math.atan2(-ux,-uz)+Math.sin(A.t*1.7)*.018,1-Math.exp(-(A.wind>0?5:10)*dt));
+ S.yaw=lerpA(S.yaw,Math.atan2(-ux,-uz)+Math.sin(A.t*1.7)*.018,1-Math.exp(-(A.wind>0?5:DF.turn)*dt));
  S.pitch=Math.atan2(1.45-(P.pos.y+((P.slT>0||P.dsT>0)?.5:1.15)),d);S.aimFace=live&&P.alive;S.aimWant=live&&P.alive?1:0;S.wi=S.wi||1;
  if(!live||!P.alive){moveActor(S,inp,dt);return}
  /* weapon choice by distance, like Battle Table's class ranges */
@@ -756,9 +783,9 @@ function aiTick(dt,live){const S=AIS,inp={ix:0,iz:0,sprint:false,jump:false,slid
  if(S.wi===6&&d<10&&!A.wind){S.wi=1;A.sw=.4}if(S.wi===3&&d>17&&!A.wind){S.wi=1;A.sw=.4}
  const W=AIW[S.wi];
  /* dodge triggers: just got hit, or the player is aiming / firing at us */
- if(!A.dodge&&A.dodgeCd<=0&&!A.wind&&S.gr&&((S.hurtT>.3)||((aim||P.faceT>.9)&&d<38&&Math.random()<dt*1.1)))aiStartDodge();
+ if(!A.dodge&&A.dodgeCd<=0&&!A.wind&&S.gr&&((S.hurtT>.3)||((aim||P.faceT>.9)&&d<38&&Math.random()<dt*1.1))){if(Math.random()<DF.dodge)aiStartDodge();else A.dodgeCd=1.2}
  let mx=0,mz=0;
- if(A.dodge){const D=A.dodge;D.t+=dt;mx=-uz*D.dir+ux*.15;mz=ux*D.dir+uz*.15;inp.sprint=true;
+ if(A.dodge){const D=A.dodge;D.t+=dt;mx=-uz*D.dir+ux*.15;mz=ux*D.dir+uz*.15;inp.sprint=DF.sprintDodge;
   if(!D.slid&&D.t>.18){inp.slide=true;D.slid=true}
   if(D.jumpAt&&!D.jumped&&S.slT>0&&D.t>D.jumpAt){inp.jump=true;D.jumped=true}
   if(D.diveAt&&!D.dived&&!S.gr&&(S.air||0)>.2&&D.t>D.diveAt){inp.slide=true;D.dived=true}
@@ -767,19 +794,20 @@ function aiTick(dt,live){const S=AIS,inp={ix:0,iz:0,sprint:false,jump:false,slid
   const err=d-W.want,rad=Math.max(-1,Math.min(1,err/5));mx+=ux*rad;mz+=uz*rad;
   if(A.strafeT<=0){A.strafe=Math.random()<.5?-1:1;A.strafeT=1.2+Math.random()*1.8}
   mx+=-uz*A.strafe*.85;mz+=ux*A.strafe*.85;if(!los){mx+=ux*.9;mz+=uz*.9}
-  inp.sprint=d>W.want+7||(!los&&d>10);
-  if(A.jumpT<=0&&S.gr){inp.jump=Math.random()<.5;A.jumpT=2+Math.random()*3}}
+  inp.sprint=DF.sprintClose&&(d>W.want+7||(!los&&d>10));
+  if(A.jumpT<=0&&S.gr){inp.jump=Math.random()<.5*DF.jump;A.jumpT=2+Math.random()*3}}
+ if(DF.on&&!A.dodge){A.mvT-=dt;if(A.mvT<=0){A.moving=!A.moving;const rr=A.moving?DF.on:DF.off;A.mvT=rr[0]+Math.random()*(rr[1]-rr[0])}if(!A.moving&&los){mx=0;mz=0}}
  const m=Math.hypot(mx,mz);
  if(m>.05){mx/=m;mz/=m;
   if(!A.dodge&&!clearDir(S,mx,mz,2.8)){let ok=false;for(const a of[.7,-.7,1.4,-1.4,2.2,-2.2]){const c=Math.cos(a),s=Math.sin(a),rx=mx*c-mz*s,rz=mx*s+mz*c;if(clearDir(S,rx,rz,2.8)){mx=rx;mz=rz;ok=true;break}}if(!ok){A.strafe*=-1;mx=-ux;mz=-uz}}
   inp.ix=mx*Math.cos(S.yaw)-mz*Math.sin(S.yaw);inp.iz=-mx*Math.sin(S.yaw)-mz*Math.cos(S.yaw)}
  /* attack state machine (windup -> perform), as in Battle Table's Sim.step */
- const rig=S.rig,busy=S.slT>0||S.dsT>0||S.dvT>0;
- if(!A.dodge&&!busy&&A.sw<=0&&A.seen>.3&&!A.wind&&!A.burst&&A.cd<=0&&d>=W.min&&d<=W.max){
+ const rig=S.rig,busy=S.slT>0||S.dsT>0||S.dvT>0,cd0=A.cd;
+ if(!A.dodge&&!busy&&A.sw<=0&&A.seen>DF.react&&!A.wind&&!A.burst&&A.cd<=0&&d>=W.min&&d<=W.max){
   if(S.wi===1){A.burst={n:2+(Math.random()*2|0),t:0};A.cd=1.1+Math.random()*.7}
   else if(S.wi===3){aiShoot(3);A.cd=1.5+Math.random()*.6}
   else if(S.wi===6){A.wind=.95;A.wk=6;A.cd=3+Math.random()}
-  else if(S.wi===10&&!rig.atk){rig.atk={t:0,v:SWIZ[0],vi:0,fired:false};rig.onFire=()=>{blastAt(S,Math.max(-ARENA+2,Math.min(ARENA-2,P.pos.x+P.vel.x*.76)),Math.max(-ARENA+2,Math.min(ARENA-2,P.pos.z+P.vel.z*.76)))};A.cd=4.2+Math.random()*1.2}}
+  else if(S.wi===10&&!rig.atk){rig.atk={t:0,v:SWIZ[0],vi:0,fired:false};rig.onFire=()=>{const mo=Math.random()<DF.miss?(Math.random()<.5?-1:1)*(6+Math.random()*2):0;blastAt(S,Math.max(-ARENA+2,Math.min(ARENA-2,P.pos.x+P.vel.x*.76*DF.lead+mo)),Math.max(-ARENA+2,Math.min(ARENA-2,P.pos.z+P.vel.z*.76*DF.lead)))};A.cd=4.2+Math.random()*1.2}if(A.cd>cd0+.01)A.cd=cd0+(A.cd-cd0)*DF.cd}
  if(A.burst&&!busy){A.burst.t-=dt;if(A.burst.t<=0){aiShoot(1);A.burst.n--;A.burst.t=.2;if(A.burst.n<=0)A.burst=null}}
  if(S.wi===10)A.wind=rig.atk?1:0;
  else if(A.wind>0&&S.wi===6){A.wind-=dt;
